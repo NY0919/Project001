@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>채용 시스템 - 면접 안내 메일 생성기</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --border-color: #dcdfe6;
+            --text-color: #333;
+            --success-color: #67c23a;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        input {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .result-header h2 {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .copy-btn {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background-color: var(--success-color);
+        }
+
+        .copy-btn:hover {
+            background-color: #5daf34;
+        }
+
+        #mail-content {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: #fafafa;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            body {
+                padding: 20px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>면접 안내 메일 생성기</h1>
+            <p>인사팀 채용 관리 시스템 (Internal Only)</p>
+        </div>
+
+        <div class="card">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="candidate-name">지원자 성함</label>
+                    <input type="text" id="candidate-name" placeholder="예: 홍길동">
+                </div>
+                <div class="form-group">
+                    <label for="job-title">지원 직무</label>
+                    <input type="text" id="job-title" placeholder="예: 프론트엔드 개발자">
+                </div>
+                <div class="form-group">
+                    <label for="interview-date">면접 날짜</label>
+                    <input type="date" id="interview-date">
+                </div>
+                <div class="form-group">
+                    <label for="interview-time">면접 시간</label>
+                    <input type="time" id="interview-time">
+                </div>
+            </div>
+            <button onclick="generateMail()">메일 생성</button>
+        </div>
+
+        <div id="result-container" class="result-container">
+            <div class="result-header">
+                <h2>생성된 메일 본문</h2>
+                <button class="copy-btn" onclick="copyMail()">내용 복사</button>
+            </div>
+            <textarea id="mail-content" readonly></textarea>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">복사되었습니다.</div>
+
+    <script>
+        function generateMail() {
+            const name = document.getElementById('candidate-name').value;
+            const job = document.getElementById('job-title').value;
+            const date = document.getElementById('interview-date').value;
+            const time = document.getElementById('interview-time').value;
+
+            if (!name || !job || !date || !time) {
+                alert('모든 정보를 입력해 주세요.');
+                return;
+            }
+
+            const formattedDate = new Date(date).toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+
+            const template = `안녕하세요, ${name}님.
+
+저희 회사의 [${job}] 포지션에 지원해 주셔서 진심으로 감사드립니다.
+서류 전형 결과, ${name}님의 뛰어난 역량과 경험이 저희 팀에 큰 기여를 하실 수 있을 것으로 판단되어 실무 면접을 제안드리고자 합니다.
+
+면접 일정은 아래와 같이 예정되어 있습니다.
+
+[면접 일정 안내]
+- 일시: ${formattedDate} / ${time}
+- 장소: 본사 4층 대회의실 (또는 화상 면접 링크 별도 안내)
+- 소요 시간: 약 1시간 내외
+
+면접 당일 원활한 진행을 위해 시작 5분 전까지 도착 또는 접속 부탁드립니다.
+혹시 위 일정에 참석이 어려우시거나 조정이 필요하신 경우, 본 메일로 회신 주시면 감사하겠습니다.
+
+${name}님과의 소중한 만남을 기대하겠습니다.
+감사합니다.
+
+인사팀 드림`;
+
+            document.getElementById('mail-content').value = template;
+            document.getElementById('result-container').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function copyMail() {
+            const content = document.getElementById('mail-content');
+            content.select();
+            document.execCommand('copy');
+            
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
